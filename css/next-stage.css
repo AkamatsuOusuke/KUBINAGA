@@ -1,0 +1,22 @@
+/* ==============================
+   次回公演：Coming soon だけ
+   ============================== */
+#next::before { background-image: url("../images/poster/S__189521927_0.jpg"); }
+
+.coming-soon {
+  margin: 8px 0 24px;
+  text-align: center;
+  font-family: var(--serif-en);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: .02em;
+  color: var(--beige);
+  text-shadow: 0 0 40px rgba(255, 220, 190, .18);
+  animation: soon-glow 4s ease-in-out infinite;
+}
+@keyframes soon-glow {
+  0%, 100% { text-shadow: 0 0 40px rgba(255, 220, 190, .18); }
+  50% { text-shadow: 0 0 60px rgba(255, 220, 190, .45); }
+}

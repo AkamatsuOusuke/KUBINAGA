@@ -1,0 +1,51 @@
+/* ==============================
+   オープニング：劇団名が消えてから、幕がまっすぐ上下に開く（js/opening.js）
+   ============================== */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.curtain-half {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  height: calc(50% + 1px);
+  background: var(--brown-dark);
+  transition: transform 1.1s cubic-bezier(.77, 0, .18, 1);
+}
+.curtain-top { top: 0; }
+.curtain-bottom { bottom: 0; }
+.curtain-logo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mincho);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  letter-spacing: .14em;
+  color: var(--beige);
+  animation: curtain-logo-in .7s .1s backwards;
+  transition: opacity .35s;
+}
+.curtain-logo small {
+  margin-bottom: 12px;
+  font-family: var(--mincho);
+  font-style: normal;
+  font-weight: 500;
+  font-size: max(.4em, 1rem);
+  letter-spacing: .25em;
+  opacity: .75;
+}
+.curtain.is-fading .curtain-logo { opacity: 0; }
+.curtain.is-open .curtain-top { transform: translateY(-101%); }
+.curtain.is-open .curtain-bottom { transform: translateY(101%); }
+@keyframes curtain-logo-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}

@@ -1,0 +1,18 @@
+/* ==============================
+   コンセプト
+   ============================== */
+.concept { text-align: center; font-size: 1.02rem; }
+.concept-lead {
+  margin: 0 0 32px;
+  font-family: var(--mincho);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 3.6vw, 2.2rem);
+  letter-spacing: .12em;
+}
+.concept p + p { margin-top: 28px; }
+
+@media (max-width: 820px) {
+  .concept { text-align: left; }
+  .concept-lead { text-align: center; }
+  .concept br { display: none; }
+}

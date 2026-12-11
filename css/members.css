@@ -1,0 +1,48 @@
+/* ==============================
+   劇団員：古い写真のような白フチのカードを並べる（中身は js/members.js）
+   ============================== */
+.member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 32px 20px;
+}
+.member { text-align: center; }
+.member-photo {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border: 6px solid #fbf7f0;
+  background: linear-gradient(160deg, #e7d9c4, #a98a76);
+  box-shadow: 0 1px 2px rgba(58, 36, 32, .15), 0 10px 24px rgba(58, 36, 32, .12);
+  filter: sepia(.15);
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s;
+}
+.member:nth-child(odd) .member-photo { rotate: -1.2deg; }
+.member:nth-child(even) .member-photo { rotate: 1deg; }
+.member:hover .member-photo { transform: translateY(-8px); box-shadow: 0 16px 30px rgba(58, 36, 32, .25); }
+.member-photo img { width: 100%; height: 100%; object-fit: cover; }
+.member-photo span {
+  margin-top: 30%;
+  font-family: var(--mincho);
+  font-size: 2rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, .75);
+}
+.member-role { margin: 0; font-size: .7rem; color: var(--accent); letter-spacing: .12em; font-weight: 700; }
+.member-name { margin: 0 0 2px; font-family: var(--mincho); font-size: 1rem; letter-spacing: .1em; }
+.member-sns { display: block; font-size: .74rem; color: var(--brown-mid); text-decoration: none; overflow-wrap: anywhere; }
+.member-sns:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .member-list { grid-template-columns: repeat(3, 1fr); gap: 22px 12px; }
+  .member-photo { border-width: 4px; }
+  .member-photo span { font-size: 1.5rem; }
+  .member-name { font-size: .88rem; letter-spacing: .04em; }
+  .member-role { font-size: .64rem; letter-spacing: .06em; }
+}

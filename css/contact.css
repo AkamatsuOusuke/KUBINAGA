@@ -1,0 +1,42 @@
+/* ==============================
+   Contact（SNS）：すりガラスのカード
+   ============================== */
+#sns::before { background-image: url("../images/S__189521929.jpg"); }
+
+.sns-list {
+  list-style: none;
+  max-width: 600px; /* 2つだけなので横に広がりすぎないように */
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.sns-list a,
+.sns-list .sns-soon {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 20px 22px;
+  border: 1px solid var(--glass-line);
+  border-radius: 4px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  transition: background .2s, border-color .2s, transform .3s;
+}
+.sns-list .sns-soon { cursor: default; } /* 準備中はリンクにしない */
+.sns-list a:hover { background: rgba(255, 248, 238, .14); border-color: rgba(255, 248, 238, .4); transform: translateY(-4px); }
+.sns-list svg {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  fill: var(--beige);
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+.sns-list a:hover svg { transform: scale(1.2) rotate(-8deg); }
+.sns-name { font-weight: 700; line-height: 1.4; }
+.sns-id { font-size: .82rem; opacity: .65; line-height: 1.4; }

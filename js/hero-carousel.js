@@ -1,0 +1,215 @@
+// ==============================
+//  最初の画面：5人を1人ずつアップにしてループ（自分でも動かせる）
+//  写真を3枚横につなげて、真ん中の1枚の上を行き来する。
+//  端を越えたら（5人目の次・1人目の前）隣の写真のほうへそのまま進み、着いた瞬間に真ん中の写真の同じ人へこっそり戻す（見た目は地続き）。
+//  つなぎ目が空きすぎないよう、写真の左右の余白は切り落として、人と人の間の帯と同じくらいの幅にそろえる。
+//  数字はすべて元の写真（横1179px × 縦375px）の中での位置
+// ==============================
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const HERO_IMG_W = 1179;
+  const HERO_IMG_H = 375;
+  const HERO_CROP_LEFT = 66.2; // ここより左は切り落とす
+  const HERO_CROP_RIGHT = 1116.8; // ここより右は切り落とす
+  const HERO_PEOPLE_X = [176, 392, 605, 806, 1008]; // 5人それぞれの中心
+  const HERO_COUNT = HERO_PEOPLE_X.length;
+  const HERO_STEP_MS = 3200; // 1人あたりの表示時間
+  const HERO_MOVE_MS = 1400; // 次の人へ動く時間（css/hero.css の transition と同じ）
+  const HERO_SNAP_MS = 600;  // 手で動かしたあと吸い付く時間
+  const HERO_SNAP_TRANSITION = `translate ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1), transform-origin ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
+  const heroStage = document.querySelector('.hero-image');
+  const heroPhoto = heroStage.querySelector('img');
+  const heroStrip = document.createElement('div');
+  heroStrip.className = 'hero-strip';
+  heroPhoto.replaceWith(heroStrip);
+  const heroTiles = [heroPhoto.cloneNode(), heroPhoto, heroPhoto.cloneNode()].map((img, n) => {
+    const tile = document.createElement('div');
+    tile.className = 'hero-tile';
+    if (n !== 1) {
+      img.alt = '';
+      tile.setAttribute('aria-hidden', 'true');
+    }
+    tile.append(img);
+    heroStrip.append(tile);
+    return tile;
+  });
+
+  // 下の丸ボタン（今どの人か・押すとその人へ）
+  const heroDotsBox = heroStage.querySelector('.hero-dots');
+  const heroDots = HERO_PEOPLE_X.map((_, n) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `${n + 1}人目`);
+    dot.addEventListener('click', () => heroGo(n));
+    heroDotsBox.append(dot);
+    return dot;
+  });
+
+  const wrap = i => ((i % HERO_COUNT) + HERO_COUNT) % HERO_COUNT;
+  let heroIndex = 0; // -1：左隣の写真の5人目、0〜4：真ん中の写真の5人、5：右隣の写真の1人目
+  let heroX = 0;     // 今の写真の横位置
+  let heroSettle;
+
+  function heroLayout() {
+    const scale = heroStage.clientHeight / HERO_IMG_H;
+    const tileW = (HERO_CROP_RIGHT - HERO_CROP_LEFT) * scale;
+    heroTiles.forEach(tile => {
+      tile.style.width = `${tileW}px`;
+      tile.firstChild.style.marginLeft = `${-HERO_CROP_LEFT * scale}px`;
+    });
+    return { scale, tileW };
+  }
+
+  function heroMoveTo(x, center) {
+    heroX = x;
+    heroStrip.style.translate = `${x}px 0`;
+    if (center !== undefined) heroStrip.style.transformOrigin = `${center}px 45%`;
+  }
+
+  function focusPerson(i) {
+    const { scale, tileW } = heroLayout();
+    const center = tileW * (1 + Math.floor(i / HERO_COUNT)) + (HERO_PEOPLE_X[wrap(i)] - HERO_CROP_LEFT) * scale;
+    heroMoveTo(heroStage.clientWidth / 2 - center, center);
+    heroDots.forEach((dot, n) => dot.classList.toggle('is-active', n === wrap(i)));
+  }
+
+  function jumpTo(i) {
+    heroStrip.style.transition = 'none';
+    focusPerson(i);
+    heroStrip.offsetWidth; // 位置の変更をアニメーションなしで反映させる
+    heroStrip.style.transition = '';
+  }
+
+  // 端を越えていたら、真ん中の写真の同じ人へこっそり戻す
+  function heroNormalize() {
+    clearTimeout(heroSettle);
+    if (heroIndex !== wrap(heroIndex)) {
+      heroIndex = wrap(heroIndex);
+      jumpTo(heroIndex);
+    }
+  }
+
+  // i 番目の人へ動かす（fast のときは手で動かしたあとのスナップ用に速め）
+  function heroGo(i, fast = false) {
+    heroNormalize();
+    heroIndex = i;
+    heroStrip.style.transition = fast ? HERO_SNAP_TRANSITION : '';
+    focusPerson(heroIndex);
+    if (heroIndex !== wrap(heroIndex)) heroSettle = setTimeout(heroNormalize, (fast ? HERO_SNAP_MS : HERO_MOVE_MS) + 50);
+    heroRestartAuto();
+  }
+
+  // 自動で次の人へ（手で動かしたら、そこからまた数えなおす）
+  // 写真が画面の外にあるときや、別のタブを見ているときは止めておく
+  let heroTimer;
+  let heroInView = true;
+  function heroRestartAuto() {
+    clearTimeout(heroTimer);
+    if (!reduceMotion && heroInView && !document.hidden) heroTimer = setTimeout(() => heroGo(heroIndex + 1), HERO_STEP_MS);
+  }
+
+  // ---------- 手で横にスクロール（ドラッグ・スワイプ・トラックパッドの横スクロール） ----------
+
+  // 手で動かし始めたとき：動いている途中ならその場で止めて、自動の流れも止める
+  function heroGrab() {
+    heroNormalize();
+    clearTimeout(heroTimer);
+    const now = parseFloat(getComputedStyle(heroStrip).translate) || 0;
+    heroStrip.style.transition = 'none';
+    heroMoveTo(now);
+  }
+
+  // 自由に動かしている間も地続きに：真ん中の写真からはみ出したら、写真1枚分ずらして戻す（見た目は同じ）
+  function heroWrapX(x) {
+    const { tileW } = heroLayout();
+    const center = heroStage.clientWidth / 2 - x;
+    const origin = parseFloat(heroStrip.style.transformOrigin) || 0;
+    if (center < tileW) {
+      heroStrip.style.transformOrigin = `${origin + tileW}px 45%`;
+      return x - tileW;
+    }
+    if (center >= tileW * 2) {
+      heroStrip.style.transformOrigin = `${origin - tileW}px 45%`;
+      return x + tileW;
+    }
+    return x;
+  }
+
+  // x の位置で真ん中にいちばん近い人へ吸い付く
+  function heroSnap(x) {
+    const { scale, tileW } = heroLayout();
+    const center = heroStage.clientWidth / 2 - x;
+    let best = heroIndex;
+    let bestDist = Infinity;
+    for (let tile = 0; tile < 3; tile++) {
+      HERO_PEOPLE_X.forEach((px, p) => {
+        const dist = Math.abs(tileW * tile + (px - HERO_CROP_LEFT) * scale - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = (tile - 1) * HERO_COUNT + p;
+        }
+      });
+    }
+    heroGo(best, true);
+  }
+
+  // ドラッグ・スワイプ（離したときの勢いの分だけ先まで流れる）
+  let heroDrag = null;
+  heroStrip.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || heroDrag) return; // 左クリック・1本指だけ
+    heroGrab();
+    heroDrag = { lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+    heroStrip.setPointerCapture(e.pointerId);
+  });
+  heroStrip.addEventListener('pointermove', e => {
+    if (!heroDrag) return;
+    const dx = e.clientX - heroDrag.lastX;
+    const dt = Math.max(1, e.timeStamp - heroDrag.lastT);
+    heroDrag.v = heroDrag.v * 0.6 + (dx / dt) * 0.4;
+    heroDrag.lastX = e.clientX;
+    heroDrag.lastT = e.timeStamp;
+    heroMoveTo(heroWrapX(heroX + dx));
+  });
+  function heroDragEnd() {
+    if (!heroDrag) return;
+    const { v } = heroDrag;
+    heroDrag = null;
+    heroSnap(heroX + v * 250);
+  }
+  heroStrip.addEventListener('pointerup', heroDragEnd);
+  heroStrip.addEventListener('pointercancel', heroDragEnd);
+
+  // トラックパッドやマウスの横スクロール
+  let heroWheelEnd = null;
+  heroStage.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // 縦スクロールはページのスクロールに任せる
+    e.preventDefault();
+    if (!heroWheelEnd) heroGrab();
+    clearTimeout(heroWheelEnd);
+    heroMoveTo(heroWrapX(heroX - e.deltaX));
+    heroWheelEnd = setTimeout(() => {
+      heroWheelEnd = null;
+      heroSnap(heroX);
+    }, 160);
+  }, { passive: false });
+
+  // キーボードの ← → でも動かせる
+  heroStage.tabIndex = 0;
+  heroStage.setAttribute('aria-roledescription', 'carousel');
+  heroStage.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') heroGo(heroIndex - 1);
+    if (e.key === 'ArrowRight') heroGo(heroIndex + 1);
+  });
+
+  jumpTo(heroIndex);
+  window.addEventListener('resize', () => jumpTo(heroIndex));
+  if (!reduceMotion) heroStage.classList.add('is-zoomed');
+  heroRestartAuto();
+
+  new IntersectionObserver(([entry]) => {
+    heroInView = entry.isIntersecting;
+    heroRestartAuto();
+  }).observe(heroStage);
+  document.addEventListener('visibilitychange', heroRestartAuto);
+})();

@@ -1,0 +1,111 @@
+/* ==============================
+   ヘッダー・メニュー・上端のスクロール進捗バー
+   ============================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  color: var(--beige);
+  /* すりガラス */
+  background: rgba(52, 33, 29, .78);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom: 1px solid var(--glass-line);
+  transition: height .3s, box-shadow .3s;
+}
+.site-header.is-scrolled { height: 54px; box-shadow: 0 4px 20px rgba(0, 0, 0, .25); }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-name { font-family: var(--mincho); font-weight: 700; font-size: 1.05rem; letter-spacing: .12em; }
+
+/* ---------- メニュー ---------- */
+.site-nav { display: flex; gap: 28px; }
+.site-nav a {
+  position: relative;
+  padding: 4px 0;
+  text-decoration: none;
+  font-family: var(--serif-en);
+  font-weight: 500;
+  font-size: 1.12rem;
+  letter-spacing: .06em;
+}
+.site-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s;
+}
+.site-nav a:hover::after,
+.site-nav a.is-current::after { transform: scaleX(1); }
+.site-nav a.is-current { color: #fff; }
+
+/* スマホ用の三本線ボタン */
+.nav-toggle {
+  display: none;
+  width: 40px; height: 40px;
+  background: none;
+  border: 0;
+  padding: 8px;
+  cursor: pointer;
+}
+.nav-toggle span {
+  display: block;
+  height: 2px;
+  margin: 5px 0;
+  background: var(--beige);
+  transition: transform .25s, opacity .25s;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 820px) {
+  .nav-toggle { display: block; }
+  .site-nav {
+    position: fixed;
+    top: var(--header-h);
+    left: 0; right: 0;
+    z-index: -1;
+    flex-direction: column;
+    gap: 0;
+    background: rgba(52, 33, 29, .72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(239, 229, 214, .15);
+    transform: translateY(-120%);
+    visibility: hidden;
+    transition: transform .3s, visibility .3s;
+  }
+  .site-nav.is-open { transform: none; visibility: visible; }
+  .site-nav a { padding: 16px 24px; border-bottom: 1px solid rgba(239, 229, 214, .12); }
+  .site-nav a::after { display: none; }
+}
+
+/* ---------- スクロール量＝クビの伸び具合 ---------- */
+.neck-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  z-index: 60;
+}
+.neck-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d9a08f, var(--accent));
+  transform-origin: left;
+  transform: scaleX(0);
+}
