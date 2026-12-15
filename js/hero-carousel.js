@@ -17,16 +17,12 @@
   const HERO_STEP_MS = 3200; // 1人あたりの表示時間
   const HERO_MOVE_MS = 800; // 次の人へ動く時間（css/hero.css の transition と同じ）
   const HERO_SNAP_MS = 400;  // 手で動かしたあと吸い付く時間
-  const HERO_SNAP_TRANSITION = `translate ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
+  const HERO_SNAP_TRANSITION = `left ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
   const heroStage = document.querySelector('.hero-image');
   const heroPhoto = heroStage.querySelector('img');
   const heroStrip = document.createElement('div');
   heroStrip.className = 'hero-strip';
-  // 少しアップにする枠（画面の真ん中を中心に拡大。帯はこの中で横に動くだけなので、スマホでも軽い）
-  const heroZoom = document.createElement('div');
-  heroZoom.className = 'hero-zoom';
-  heroZoom.append(heroStrip);
-  heroPhoto.replaceWith(heroZoom);
+  heroPhoto.replaceWith(heroStrip);
   const heroTiles = [heroPhoto.cloneNode(), heroPhoto, heroPhoto.cloneNode()].map((img, n) => {
     const tile = document.createElement('div');
     tile.className = 'hero-tile';
@@ -76,9 +72,12 @@
     return heroSize;
   }
 
+  // 帯は left で動かす。
+  // ※ transform（translate）で動かすと、横に長い帯（写真3枚分）が丸ごとGPUの1枚の絵になり、
+  //    スマホでは大きすぎてスクロールがカクつくため。left なら見えている範囲だけを描けばよい
   function heroMoveTo(x) {
     heroX = x;
-    heroStrip.style.translate = `${x}px 0`;
+    heroStrip.style.left = `${x}px`;
   }
 
   function focusPerson(i) {
@@ -129,7 +128,7 @@
   function heroGrab() {
     heroNormalize();
     clearTimeout(heroTimer);
-    const now = parseFloat(getComputedStyle(heroStrip).translate) || 0;
+    const now = parseFloat(getComputedStyle(heroStrip).left) || 0;
     heroStrip.style.transition = 'none';
     heroMoveTo(now);
   }
@@ -162,14 +161,26 @@
   }
 
   // ドラッグ・スワイプ（離したときの勢いの分だけ先まで流れる）
+  // 指を置いただけでは何もしない。横に動かしたと分かってから写真を動かし、
+  // 縦に動かしたときはページのスクロールに任せて、写真には一切さわらない
   let heroDrag = null;
+  let heroTouch = null; // 指を置いた位置（まだ縦か横か決まっていない）
   heroStrip.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || heroDrag) return; // 左クリック・1本指だけ
-    heroGrab();
-    heroDrag = { lastX: e.clientX, lastT: e.timeStamp, v: 0 };
-    heroStrip.setPointerCapture(e.pointerId);
+    if (e.button !== 0 || heroDrag || heroTouch) return; // 左クリック・1本指だけ
+    heroTouch = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
   heroStrip.addEventListener('pointermove', e => {
+    if (heroTouch && !heroDrag && e.pointerId === heroTouch.id) {
+      const dx = e.clientX - heroTouch.x;
+      const dy = e.clientY - heroTouch.y;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; // まだ分からない
+      if (Math.abs(dy) >= Math.abs(dx)) { heroTouch = null; return; } // 縦：ページのスクロール
+      // 横：ここから写真を動かす
+      heroGrab();
+      heroDrag = { lastX: heroTouch.x, lastT: e.timeStamp, v: 0 };
+      heroTouch = null;
+      try { heroStrip.setPointerCapture(e.pointerId); } catch (err) {}
+    }
     if (!heroDrag) return;
     const dx = e.clientX - heroDrag.lastX;
     const dt = Math.max(1, e.timeStamp - heroDrag.lastT);
@@ -179,6 +190,7 @@
     heroMoveTo(heroWrapX(heroX + dx));
   });
   function heroDragEnd() {
+    heroTouch = null;
     if (!heroDrag) return;
     const { v } = heroDrag;
     heroDrag = null;
@@ -216,7 +228,6 @@
     if (heroDrag || !heroMeasure()) return;
     jumpTo(heroIndex);
   });
-  if (!reduceMotion) heroStage.classList.add('is-zoomed');
   heroRestartAuto();
 
   new IntersectionObserver(([entry]) => {

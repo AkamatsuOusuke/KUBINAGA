@@ -39,6 +39,14 @@
   box-shadow: 0 2px 4px rgba(58, 36, 32, .15), 0 24px 48px rgba(58, 36, 32, .28);
 }
 .flyer-back { transform: rotateY(180deg); }
+/* 念のため、見えていない面は裏返りの途中（半分回ったところ）で消す。
+   ブラウザによっては裏向きの面が左右反転で透けて見えることがあるため */
+.flyer-face,
+.poster-modal-face { transition: visibility 0s .25s; }
+.flyer-card:not(.is-flipped) .flyer-back,
+.flyer-card.is-flipped .flyer-front,
+.poster-modal-card:not(.is-flipped) .poster-modal-back,
+.poster-modal-card.is-flipped .poster-modal-front { visibility: hidden; }
 
 /* 「拡大して見る」ボタン */
 .flyer-controls {
@@ -102,6 +110,9 @@
 }
 .poster-modal-card.is-flipped { transform: rotateY(180deg); }
 .poster-modal-card:focus { outline: none; }
+/* 開いた瞬間は裏返りのアニメーションを止めておく（js/poster.js） */
+.poster-modal.no-anim .poster-modal-card,
+.poster-modal.no-anim .poster-modal-face { transition: none; }
 .poster-modal-face {
   position: absolute;
   inset: 0;
@@ -112,7 +123,9 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
 }
 .poster-modal-back { transform: rotateY(180deg); }
-.poster-modal[open] .poster-modal-card { animation: poster-in .25s cubic-bezier(.2, .7, .2, 1); }
+/* 開くときのふわっと（※立体で裏返るカード自体に opacity をかけると、立体がつぶれて
+   表面が左右反転で一瞬見えてしまうので、外側の枠にかける） */
+.poster-modal[open] .poster-modal-inner { animation: poster-in .25s cubic-bezier(.2, .7, .2, 1); }
 .poster-modal[open]::backdrop { animation: backdrop-in .25s ease; }
 @keyframes poster-in {
   from { opacity: 0; scale: .94; }

@@ -53,13 +53,13 @@
     // 開いたときは、今見ている面から（裏返るアニメーションなしで合わせる）
     // 裏返るアニメーションは止めたまま開き、タップで裏返すときに初めて戻す
     // （iPhone の Safari では、開いた直後に戻すと表→裏と回ってしまうため）
-    modalCard.style.transition = 'none';
+    modal.classList.add('no-anim');
     modalCard.classList.toggle('is-flipped', flyerCard.classList.contains('is-flipped'));
     modal.showModal();
     document.documentElement.classList.add('is-modal-open');
   });
   function flipModal() {
-    modalCard.style.transition = '';
+    modal.classList.remove('no-anim');
     modalCard.offsetWidth;
     modalCard.classList.toggle('is-flipped');
   }

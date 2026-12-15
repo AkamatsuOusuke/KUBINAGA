@@ -74,7 +74,7 @@
   left: 0;
   height: 100%;
   display: flex;
-  transition: translate .8s cubic-bezier(.65, 0, .35, 1);
+  transition: left .8s cubic-bezier(.65, 0, .35, 1);
   /* ドラッグ・スワイプで横に動かせる */
   cursor: grab;
   touch-action: pan-y;
@@ -96,8 +96,6 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
-.hero-zoom { position: absolute; inset: 0; transform-origin: 50% 45%; }
-.hero-image.is-zoomed .hero-zoom { scale: 1.06; } /* 真ん中の人を少しアップに */
 .hero-image:focus-visible { outline: 2px solid rgba(239, 229, 214, .6); outline-offset: -4px; }
 
 /* アップの人以外を少し暗くするスポットライト */
@@ -142,6 +140,8 @@
 @media (max-width: 820px) {
   /* スマホ：タイトルは上に寄せて、余った高さは写真を大きくして埋める */
   .hero { justify-content: flex-start; padding-bottom: 20px; }
+  /* 画面いっぱいの大きなぼかしはスマホだとスクロールが重くなるので、ただのグラデーションに */
+  .hero-bg { inset: 0; filter: none; background: radial-gradient(ellipse at 50% 30%, #4a3530, #241714 75%); }
   .hero-body { padding: 24px 0 20px; }
   .hero-image { flex: 1; height: auto; min-height: 52svh; }
   .hero-image::after { background: radial-gradient(ellipse 60% 95% at 50% 45%, transparent 55%, rgba(30, 18, 15, .5) 100%); }
