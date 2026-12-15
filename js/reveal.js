@@ -30,7 +30,7 @@
     { selector: '.coming-soon' },
     { selector: '.recruit-lead' },
     { selector: '#recruit p:not(.recruit-lead)' },
-    { selector: '.member', step: 25, fast: true }, // 30人いるので、パッパと出す
+    { selector: '.member', step: 10, fast: true }, // 30人いるので、パッパと出す
     { selector: '.sns-list li' },
   ];
   revealGroups.forEach(({ selector, step = 90, fast = false }) => {
@@ -49,5 +49,16 @@
       }
     });
   }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  // 劇団員カードは、画面に入る少し手前から出し始める
+  const fastObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        fastObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px 15% 0px' });
+  document.querySelectorAll('.reveal').forEach(el =>
+    (el.classList.contains('reveal-fast') ? fastObserver : revealObserver).observe(el)
+  );
 })();

@@ -149,8 +149,8 @@ a { color: inherit; }
 }
 .reveal.is-visible { opacity: 1; transform: none; }
 .reveal-fast {
-  transform: translateY(16px);
-  transition-duration: .45s;
+  transform: translateY(8px);
+  transition-duration: .3s;
 }
 
 /* 1文字ずつ、ぼかしからピントが合うように出てくる大きい文章 */
