@@ -17,12 +17,16 @@
   const HERO_STEP_MS = 3200; // 1人あたりの表示時間
   const HERO_MOVE_MS = 1400; // 次の人へ動く時間（css/hero.css の transition と同じ）
   const HERO_SNAP_MS = 600;  // 手で動かしたあと吸い付く時間
-  const HERO_SNAP_TRANSITION = `translate ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1), transform-origin ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
+  const HERO_SNAP_TRANSITION = `translate ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
   const heroStage = document.querySelector('.hero-image');
   const heroPhoto = heroStage.querySelector('img');
   const heroStrip = document.createElement('div');
   heroStrip.className = 'hero-strip';
-  heroPhoto.replaceWith(heroStrip);
+  // 少しアップにする枠（画面の真ん中を中心に拡大。帯はこの中で横に動くだけなので、スマホでも軽い）
+  const heroZoom = document.createElement('div');
+  heroZoom.className = 'hero-zoom';
+  heroZoom.append(heroStrip);
+  heroPhoto.replaceWith(heroZoom);
   const heroTiles = [heroPhoto.cloneNode(), heroPhoto, heroPhoto.cloneNode()].map((img, n) => {
     const tile = document.createElement('div');
     tile.className = 'hero-tile';
@@ -72,16 +76,15 @@
     return heroSize;
   }
 
-  function heroMoveTo(x, center) {
+  function heroMoveTo(x) {
     heroX = x;
     heroStrip.style.translate = `${x}px 0`;
-    if (center !== undefined) heroStrip.style.transformOrigin = `${center}px 45%`;
   }
 
   function focusPerson(i) {
     const { scale, tileW } = heroLayout();
     const center = tileW * (1 + Math.floor(i / HERO_COUNT)) + (HERO_PEOPLE_X[wrap(i)] - HERO_CROP_LEFT) * scale;
-    heroMoveTo(heroLayout().stageW / 2 - center, center);
+    heroMoveTo(heroLayout().stageW / 2 - center);
     heroDots.forEach((dot, n) => dot.classList.toggle('is-active', n === wrap(i)));
   }
 
@@ -135,15 +138,8 @@
   function heroWrapX(x) {
     const { tileW, stageW } = heroLayout();
     const center = stageW / 2 - x;
-    const origin = parseFloat(heroStrip.style.transformOrigin) || 0;
-    if (center < tileW) {
-      heroStrip.style.transformOrigin = `${origin + tileW}px 45%`;
-      return x - tileW;
-    }
-    if (center >= tileW * 2) {
-      heroStrip.style.transformOrigin = `${origin - tileW}px 45%`;
-      return x + tileW;
-    }
+    if (center < tileW) return x - tileW;
+    if (center >= tileW * 2) return x + tileW;
     return x;
   }
 

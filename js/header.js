@@ -31,9 +31,10 @@
   // ---------- スクロール連動（ヘッダーが細くなる・クビの伸び） ----------
   const neck = document.querySelector('.neck-bar span');
   let ticking = false;
+  let max = 1;
+  const measure = () => { max = document.documentElement.scrollHeight - window.innerHeight; };
   function onScroll() {
     const y = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
     header.classList.toggle('is-scrolled', y > 40);
     neck.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
     ticking = false;
@@ -44,7 +45,10 @@
       ticking = true;
     }
   }, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', () => { measure(); onScroll(); });
+  window.addEventListener('load', () => { measure(); onScroll(); });
+  new ResizeObserver(measure).observe(document.body); // ページの長さが変わったとき
+  measure();
   onScroll();
 
   // ---------- 今見ているセクションをメニューで強調（一番上の画面では何も強調しない） ----------
