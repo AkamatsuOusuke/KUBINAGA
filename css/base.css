@@ -148,6 +148,10 @@ a { color: inherit; }
   transition: opacity .9s var(--d, 0ms), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
 }
 .reveal.is-visible { opacity: 1; transform: none; }
+.reveal-fast {
+  transform: translateY(16px);
+  transition-duration: .45s;
+}
 
 /* 1文字ずつ、ぼかしからピントが合うように出てくる大きい文章 */
 .split.reveal { opacity: 1; transform: none; }

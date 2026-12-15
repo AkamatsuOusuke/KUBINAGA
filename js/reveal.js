@@ -21,22 +21,23 @@
   });
 
   // ---------- 画面に入ったら .is-visible を付ける ----------
+  // 同じ種類のものは少しずつずらして出す（step：ずらす間隔）
   const revealGroups = [
-    '.section-title',
-    '.concept-lead',
-    '.concept p:not(.concept-lead)',
-    '.flyer-wrap',
-    '.coming-soon',
-    '.member',
-    '.recruit-lead',
-    '#recruit p:not(.recruit-lead)',
-    '.recruit-tags li',
-    '.sns-list li',
+    { selector: '.section-title' },
+    { selector: '.concept-lead' },
+    { selector: '.concept p:not(.concept-lead)' },
+    { selector: '.flyer-wrap' },
+    { selector: '.coming-soon' },
+    { selector: '.recruit-lead' },
+    { selector: '#recruit p:not(.recruit-lead)' },
+    { selector: '.member', step: 25, fast: true }, // 30人いるので、パッパと出す
+    { selector: '.sns-list li' },
   ];
-  revealGroups.forEach(selector => {
+  revealGroups.forEach(({ selector, step = 90, fast = false }) => {
     document.querySelectorAll(selector).forEach((el, i) => {
       el.classList.add('reveal');
-      el.style.setProperty('--d', `${Math.min(i, 8) * 90}ms`); // 同じ種類のものは少しずつずらして出す
+      if (fast) el.classList.add('reveal-fast');
+      el.style.setProperty('--d', `${Math.min(i, 8) * step}ms`);
     });
   });
 
