@@ -12,8 +12,7 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
-.sns-list a,
-.sns-list .sns-soon {
+.sns-list a {
   display: grid;
   grid-template-columns: 36px 1fr;
   grid-template-rows: auto auto;
@@ -28,7 +27,6 @@
   text-decoration: none;
   transition: background .2s, border-color .2s, transform .3s;
 }
-.sns-list .sns-soon { cursor: default; } /* 準備中はリンクにしない */
 .sns-list a:hover { background: rgba(255, 248, 238, .14); border-color: rgba(255, 248, 238, .4); transform: translateY(-4px); }
 .sns-list svg {
   grid-row: span 2;

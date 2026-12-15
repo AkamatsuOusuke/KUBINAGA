@@ -51,14 +51,25 @@
   let heroX = 0;     // 今の写真の横位置
   let heroSettle;
 
-  function heroLayout() {
-    const scale = heroStage.clientHeight / HERO_IMG_H;
+  // 写真の大きさは、画面の大きさが変わったときだけ測りなおす
+  // （ドラッグ中に毎回測ると、スマホでカクカクするため）
+  let heroSize = null;
+  function heroMeasure() {
+    const stageW = heroStage.clientWidth;
+    const stageH = heroStage.clientHeight;
+    if (heroSize && heroSize.stageW === stageW && heroSize.stageH === stageH) return false;
+    const scale = stageH / HERO_IMG_H;
     const tileW = (HERO_CROP_RIGHT - HERO_CROP_LEFT) * scale;
     heroTiles.forEach(tile => {
       tile.style.width = `${tileW}px`;
       tile.firstChild.style.marginLeft = `${-HERO_CROP_LEFT * scale}px`;
     });
-    return { scale, tileW };
+    heroSize = { stageW, stageH, scale, tileW };
+    return true;
+  }
+  function heroLayout() {
+    if (!heroSize) heroMeasure();
+    return heroSize;
   }
 
   function heroMoveTo(x, center) {
@@ -70,7 +81,7 @@
   function focusPerson(i) {
     const { scale, tileW } = heroLayout();
     const center = tileW * (1 + Math.floor(i / HERO_COUNT)) + (HERO_PEOPLE_X[wrap(i)] - HERO_CROP_LEFT) * scale;
-    heroMoveTo(heroStage.clientWidth / 2 - center, center);
+    heroMoveTo(heroLayout().stageW / 2 - center, center);
     heroDots.forEach((dot, n) => dot.classList.toggle('is-active', n === wrap(i)));
   }
 
@@ -122,8 +133,8 @@
 
   // 自由に動かしている間も地続きに：真ん中の写真からはみ出したら、写真1枚分ずらして戻す（見た目は同じ）
   function heroWrapX(x) {
-    const { tileW } = heroLayout();
-    const center = heroStage.clientWidth / 2 - x;
+    const { tileW, stageW } = heroLayout();
+    const center = stageW / 2 - x;
     const origin = parseFloat(heroStrip.style.transformOrigin) || 0;
     if (center < tileW) {
       heroStrip.style.transformOrigin = `${origin + tileW}px 45%`;
@@ -138,8 +149,8 @@
 
   // x の位置で真ん中にいちばん近い人へ吸い付く
   function heroSnap(x) {
-    const { scale, tileW } = heroLayout();
-    const center = heroStage.clientWidth / 2 - x;
+    const { scale, tileW, stageW } = heroLayout();
+    const center = stageW / 2 - x;
     let best = heroIndex;
     let bestDist = Infinity;
     for (let tile = 0; tile < 3; tile++) {
@@ -203,7 +214,12 @@
   });
 
   jumpTo(heroIndex);
-  window.addEventListener('resize', () => jumpTo(heroIndex));
+  // スマホはスクロールするだけでアドレスバーが伸び縮みして resize が起きるので、
+  // 写真の大きさが本当に変わったときだけ位置を合わせなおす（動いている途中で止めない）
+  window.addEventListener('resize', () => {
+    if (heroDrag || !heroMeasure()) return;
+    jumpTo(heroIndex);
+  });
   if (!reduceMotion) heroStage.classList.add('is-zoomed');
   heroRestartAuto();
 

@@ -51,11 +51,12 @@
   zoomLink.addEventListener('click', e => {
     e.preventDefault();
     // 開いたときは、今見ている面から（裏返るアニメーションなしで合わせる）
+    // ※ 閉じている間は画面に無いので、開いてから向きを合わせ、そのあとアニメーションを戻す
     modalCard.style.transition = 'none';
     modalCard.classList.toggle('is-flipped', flyerCard.classList.contains('is-flipped'));
-    modalCard.offsetWidth;
-    modalCard.style.transition = '';
     modal.showModal();
+    modalCard.offsetWidth;
+    requestAnimationFrame(() => { modalCard.style.transition = ''; });
     document.documentElement.classList.add('is-modal-open');
   });
   modal.addEventListener('click', e => {

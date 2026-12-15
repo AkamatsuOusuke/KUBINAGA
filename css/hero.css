@@ -78,6 +78,7 @@
   /* ドラッグ・スワイプで横に動かせる */
   cursor: grab;
   touch-action: pan-y;
+  will-change: translate;
   user-select: none;
   -webkit-user-select: none;
 }
