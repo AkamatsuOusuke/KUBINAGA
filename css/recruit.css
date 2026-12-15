@@ -22,29 +22,28 @@
   overflow-wrap: anywhere;
 }
 
-/* 募集している役割のタグ（半透明） */
+/* 募集している役割：押せるボタンに見えないよう、ただの文字を「／」で区切って並べる */
 .recruit-tags {
   list-style: none;
   padding: 0;
-  margin: 32px 0 0;
+  margin: 28px 0 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  font-family: var(--mincho);
+  font-weight: 700;
+  font-size: .95rem;
+  letter-spacing: .12em;
+  color: var(--brown);
 }
 #recruit .recruit-tags { justify-content: flex-start; }
-.recruit-tags li {
-  padding: 4px 16px;
-  border: 1px solid rgba(122, 82, 69, .35);
-  border-radius: 999px;
-  font-size: .88rem;
-  color: var(--brown);
-  background: rgba(255, 255, 255, .45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: transform .3s, background .3s, color .3s;
+.recruit-tags li { white-space: nowrap; }
+.recruit-tags li + li::before {
+  content: "／";
+  margin: 0 .6em;
+  font-weight: 400;
+  color: rgba(122, 82, 69, .45);
 }
-.recruit-tags li:hover { transform: translateY(-3px) rotate(-2deg); background: var(--brown); color: var(--beige); }
 
 @media (max-width: 820px) {
   .recruit-grid { grid-template-columns: 1fr; gap: 48px; }
