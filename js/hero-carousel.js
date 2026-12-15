@@ -162,33 +162,36 @@
 
   // ドラッグ・スワイプ（離したときの勢いの分だけ先まで流れる）
   // 指を置いただけでは何もしない。横に動かしたと分かってから写真を動かし、
-  // 縦に動かしたときはページのスクロールに任せて、写真には一切さわらない
+  // 縦に動かしたときはページのスクロールに任せて、写真には一切さわらない。
+  // ※ スマホは passive な touch イベントで受け取る。pointer イベントや普通の touch イベントだと、
+  //    iPhone は「この写真の上では、指を動かすたびにページ側の処理を待ってからスクロールする」
+  //    扱いになり、写真の上からのスクロールが引っかかってカクつくため
   let heroDrag = null;
   let heroTouch = null; // 指を置いた位置（まだ縦か横か決まっていない）
-  heroStrip.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || heroDrag || heroTouch) return; // 左クリック・1本指だけ
-    heroTouch = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  });
-  heroStrip.addEventListener('pointermove', e => {
-    if (heroTouch && !heroDrag && e.pointerId === heroTouch.id) {
-      const dx = e.clientX - heroTouch.x;
-      const dy = e.clientY - heroTouch.y;
+
+  function heroStart(x, y) {
+    if (heroDrag) return;
+    heroTouch = { x, y };
+  }
+  function heroMove(x, y, t) {
+    if (heroTouch && !heroDrag) {
+      const dx = x - heroTouch.x;
+      const dy = y - heroTouch.y;
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; // まだ分からない
       if (Math.abs(dy) >= Math.abs(dx)) { heroTouch = null; return; } // 縦：ページのスクロール
       // 横：ここから写真を動かす
       heroGrab();
-      heroDrag = { lastX: heroTouch.x, lastT: e.timeStamp, v: 0 };
+      heroDrag = { lastX: heroTouch.x, lastT: t, v: 0 };
       heroTouch = null;
-      try { heroStrip.setPointerCapture(e.pointerId); } catch (err) {}
     }
     if (!heroDrag) return;
-    const dx = e.clientX - heroDrag.lastX;
-    const dt = Math.max(1, e.timeStamp - heroDrag.lastT);
+    const dx = x - heroDrag.lastX;
+    const dt = Math.max(1, t - heroDrag.lastT);
     heroDrag.v = heroDrag.v * 0.6 + (dx / dt) * 0.4;
-    heroDrag.lastX = e.clientX;
-    heroDrag.lastT = e.timeStamp;
+    heroDrag.lastX = x;
+    heroDrag.lastT = t;
     heroMoveTo(heroWrapX(heroX + dx));
-  });
+  }
   function heroDragEnd() {
     heroTouch = null;
     if (!heroDrag) return;
@@ -196,8 +199,34 @@
     heroDrag = null;
     heroSnap(heroX + v * 250);
   }
-  heroStrip.addEventListener('pointerup', heroDragEnd);
-  heroStrip.addEventListener('pointercancel', heroDragEnd);
+
+  // スマホ・タブレット（指）
+  const passive = { passive: true };
+  heroStrip.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { heroDragEnd(); return; } // 1本指だけ
+    heroStart(e.touches[0].clientX, e.touches[0].clientY);
+  }, passive);
+  heroStrip.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1) return;
+    heroMove(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
+  }, passive);
+  heroStrip.addEventListener('touchend', heroDragEnd, passive);
+  heroStrip.addEventListener('touchcancel', heroDragEnd, passive);
+
+  // パソコン（マウスでドラッグ）
+  heroStrip.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // 文字や画像が選択されないように
+    heroStart(e.clientX, e.clientY);
+    const move = ev => heroMove(ev.clientX, ev.clientY, ev.timeStamp);
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+      heroDragEnd();
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  });
 
   // トラックパッドやマウスの横スクロール
   let heroWheelEnd = null;
@@ -235,4 +264,13 @@
     heroRestartAuto();
   }).observe(heroStage);
   document.addEventListener('visibilitychange', heroRestartAuto);
+
+  // ページをスクロールしている間は自動で流れるのを止める（スクロールと写真の動きが重なるとカクつくため）
+  // スクロールが止まって少ししたら再開
+  let heroScrollIdle;
+  window.addEventListener('scroll', () => {
+    clearTimeout(heroTimer);
+    clearTimeout(heroScrollIdle);
+    heroScrollIdle = setTimeout(heroRestartAuto, 500);
+  }, passive);
 })();
