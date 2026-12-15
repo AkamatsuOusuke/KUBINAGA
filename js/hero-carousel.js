@@ -47,7 +47,7 @@
   });
 
   const wrap = i => ((i % HERO_COUNT) + HERO_COUNT) % HERO_COUNT;
-  let heroIndex = 0; // -1：左隣の写真の5人目、0〜4：真ん中の写真の5人、5：右隣の写真の1人目
+  let heroIndex = Math.floor(HERO_COUNT / 2); // 最初は5人の真ん中（3人目）から。 -1：左隣の写真の5人目、0〜4：真ん中の写真の5人、5：右隣の写真の1人目
   let heroX = 0;     // 今の写真の横位置
   let heroSettle;
 
