@@ -15,8 +15,8 @@
   const HERO_PEOPLE_X = [176, 392, 605, 806, 1008]; // 5人それぞれの中心
   const HERO_COUNT = HERO_PEOPLE_X.length;
   const HERO_STEP_MS = 3200; // 1人あたりの表示時間
-  const HERO_MOVE_MS = 1400; // 次の人へ動く時間（css/hero.css の transition と同じ）
-  const HERO_SNAP_MS = 600;  // 手で動かしたあと吸い付く時間
+  const HERO_MOVE_MS = 800; // 次の人へ動く時間（css/hero.css の transition と同じ）
+  const HERO_SNAP_MS = 400;  // 手で動かしたあと吸い付く時間
   const HERO_SNAP_TRANSITION = `translate ${HERO_SNAP_MS}ms cubic-bezier(.2, .7, .2, 1)`;
   const heroStage = document.querySelector('.hero-image');
   const heroPhoto = heroStage.querySelector('img');

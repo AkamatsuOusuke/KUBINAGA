@@ -56,10 +56,10 @@
 /* 幕が開いたらふわっと出る */
 .hero-text > * {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .8s, transform .8s cubic-bezier(.2, .7, .2, 1);
+  transform: translateY(16px);
+  transition: opacity .45s ease-out, transform .45s cubic-bezier(.2, .7, .2, 1);
 }
-.is-loaded .hero-text > * { opacity: 1; transform: none; transition-delay: .5s; }
+.is-loaded .hero-text > * { opacity: 1; transform: none; transition-delay: .15s; }
 
 /* ---------- 写真（3枚を横につなげた帯を左右に動かす） ---------- */
 .hero-image {
@@ -74,7 +74,7 @@
   left: 0;
   height: 100%;
   display: flex;
-  transition: translate 1.4s cubic-bezier(.65, 0, .35, 1);
+  transition: translate .8s cubic-bezier(.65, 0, .35, 1);
   /* ドラッグ・スワイプで横に動かせる */
   cursor: grab;
   touch-action: pan-y;
@@ -135,7 +135,7 @@
   height: 8px;
   border-radius: 999px;
   background: rgba(239, 229, 214, .45);
-  transition: width .4s, background .4s;
+  transition: width .25s, background .25s;
 }
 .hero-dots button.is-active::before { width: 22px; background: var(--beige); }
 

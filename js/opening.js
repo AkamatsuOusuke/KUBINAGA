@@ -23,16 +23,16 @@
   function open() {
     if (started) return;
     started = true;
-    setTimeout(() => curtain.classList.add('is-fading'), 900);
+    setTimeout(() => curtain.classList.add('is-fading'), 600);
     setTimeout(() => {
       document.body.classList.add('is-loaded');
       curtain.classList.add('is-open');
       try { sessionStorage.setItem('kubinaga-opened', '1'); } catch (e) {}
-    }, 1300);
-    setTimeout(() => curtain.remove(), 2500);
+    }, 850);
+    setTimeout(() => curtain.remove(), 1600);
   }
-  // 画像の読み込みを待つ。ただし通信が遅くても、幕が閉じたままにならないように最大1.5秒で始める
+  // 画像の読み込みを待つ。ただし通信が遅くても、幕が閉じたままにならないように最大1.2秒で始める
   if (document.readyState === 'complete') open();
   else window.addEventListener('load', open);
-  setTimeout(open, 1500);
+  setTimeout(open, 1200);
 })();

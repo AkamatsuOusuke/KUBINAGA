@@ -24,7 +24,7 @@
   inset: 0;
   transform-style: preserve-3d;
   transform: perspective(1600px) rotateY(0);
-  transition: transform .8s cubic-bezier(.4, .2, .2, 1);
+  transition: transform .5s cubic-bezier(.4, .2, .2, 1);
   cursor: pointer;
 }
 .flyer-card.is-flipped { transform: perspective(1600px) rotateY(180deg); }
@@ -96,7 +96,7 @@
   width: min(84vw, 720px, calc(86dvh * 1076 / 1522));
   aspect-ratio: 1076 / 1522;
   transform-style: preserve-3d;
-  transition: transform .8s cubic-bezier(.4, .2, .2, 1);
+  transition: transform .5s cubic-bezier(.4, .2, .2, 1);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -112,8 +112,8 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
 }
 .poster-modal-back { transform: rotateY(180deg); }
-.poster-modal[open] .poster-modal-card { animation: poster-in .35s cubic-bezier(.2, .7, .2, 1); }
-.poster-modal[open]::backdrop { animation: backdrop-in .35s ease; }
+.poster-modal[open] .poster-modal-card { animation: poster-in .25s cubic-bezier(.2, .7, .2, 1); }
+.poster-modal[open]::backdrop { animation: backdrop-in .25s ease; }
 @keyframes poster-in {
   from { opacity: 0; scale: .94; }
   to { opacity: 1; scale: 1; }

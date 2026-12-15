@@ -3,20 +3,12 @@
 //  （js/members.js より後に読み込む：劇団員カードにも動きをつけるため）
 // ==============================
 (() => {
-  // ---------- 大きい文章を1文字ずつに分ける ----------
+  // ---------- 大きい文章は「、」ごとのまとまりで改行する（言葉の途中で折り返さない） ----------
   const esc = str => str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.querySelectorAll('.concept-lead, .recruit-lead').forEach(el => {
     const text = el.textContent.trim();
-    // 「、」ごとのまとまりで改行されるようにする（言葉の途中で折り返さない）
     const phrases = text.match(/[^、]+、?|、/g) || [text];
-    let i = 0;
-    el.innerHTML =
-      `<span class="visually-hidden">${esc(text)}</span>` + // 読み上げソフトには普通の文章として読ませる
-      phrases.map(phrase =>
-        `<span class="phrase" aria-hidden="true">${[...phrase].map(ch =>
-          `<span class="char" style="--i:${i++}">${esc(ch)}</span>`
-        ).join('')}</span>`
-      ).join('');
+    el.innerHTML = phrases.map(p => `<span class="phrase">${esc(p)}</span>`).join('');
     el.classList.add('split');
   });
 
@@ -33,7 +25,7 @@
     { selector: '.member', step: 10, fast: true }, // 30人いるので、パッパと出す
     { selector: '.sns-list li' },
   ];
-  revealGroups.forEach(({ selector, step = 90, fast = false }) => {
+  revealGroups.forEach(({ selector, step = 50, fast = false }) => {
     document.querySelectorAll(selector).forEach((el, i) => {
       el.classList.add('reveal');
       if (fast) el.classList.add('reveal-fast');

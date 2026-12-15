@@ -51,19 +51,28 @@
   zoomLink.addEventListener('click', e => {
     e.preventDefault();
     // 開いたときは、今見ている面から（裏返るアニメーションなしで合わせる）
-    // ※ 閉じている間は画面に無いので、開いてから向きを合わせ、そのあとアニメーションを戻す
+    // 裏返るアニメーションは止めたまま開き、タップで裏返すときに初めて戻す
+    // （iPhone の Safari では、開いた直後に戻すと表→裏と回ってしまうため）
     modalCard.style.transition = 'none';
     modalCard.classList.toggle('is-flipped', flyerCard.classList.contains('is-flipped'));
     modal.showModal();
-    modalCard.offsetWidth;
-    requestAnimationFrame(() => { modalCard.style.transition = ''; });
     document.documentElement.classList.add('is-modal-open');
   });
+  function flipModal() {
+    modalCard.style.transition = '';
+    modalCard.offsetWidth;
+    modalCard.classList.toggle('is-flipped');
+  }
   modal.addEventListener('click', e => {
-    if (modalCard.contains(e.target)) modalCard.classList.toggle('is-flipped');
+    if (modalCard.contains(e.target)) flipModal();
     else modal.close();
   });
-  modalCard.addEventListener('keydown', onFlipKey(modalCard));
+  modalCard.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      flipModal();
+    }
+  });
   modal.addEventListener('close', () => {
     document.documentElement.classList.remove('is-modal-open');
   });

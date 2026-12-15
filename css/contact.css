@@ -33,7 +33,7 @@
   width: 30px;
   height: 30px;
   fill: var(--beige);
-  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1);
+  transition: transform .25s ease-out;
 }
 .sns-list a:hover svg { transform: scale(1.2) rotate(-8deg); }
 .sns-name { font-weight: 700; line-height: 1.4; }

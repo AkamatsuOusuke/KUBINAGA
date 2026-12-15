@@ -115,11 +115,9 @@ a { color: inherit; }
   font-style: italic;
   font-weight: 500;
   font-size: 1.15rem;
-  letter-spacing: .02em;
+  letter-spacing: .12em;
   color: var(--accent);
-  transition: letter-spacing 1.2s cubic-bezier(.2, .7, .2, 1) .2s; /* 出てくるとき横に伸びる */
 }
-.section-title.is-visible span { letter-spacing: .12em; }
 .section-dark .section-title span { color: #d9a08f; }
 
 /* 英語だけの見出し（Contact） */
@@ -144,8 +142,8 @@ a { color: inherit; }
 /* ---------- スクロールで出てくる（js/reveal.js） ---------- */
 .reveal {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity .9s var(--d, 0ms), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
+  transform: translateY(16px);
+  transition: opacity .45s ease-out var(--d, 0ms), transform .45s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
 }
 .reveal.is-visible { opacity: 1; transform: none; }
 .reveal-fast {
@@ -153,17 +151,8 @@ a { color: inherit; }
   transition-duration: .3s;
 }
 
-/* 1文字ずつ、ぼかしからピントが合うように出てくる大きい文章 */
-.split.reveal { opacity: 1; transform: none; }
-.split .phrase { display: inline-block; white-space: nowrap; } /* 「、」の区切りでだけ改行する */
-.split .char {
-  display: inline-block;
-  opacity: 0;
-  filter: blur(6px);
-  transition: opacity .9s ease, filter .9s ease;
-  transition-delay: calc(var(--i) * 40ms + 150ms);
-}
-.split.is-visible .char { opacity: 1; filter: none; }
+/* 大きい文章：「、」の区切りでだけ改行する（出方はほかと同じ） */
+.split .phrase { display: inline-block; white-space: nowrap; }
 
 @media (max-width: 820px) {
   .section { padding: 72px 0; }
@@ -175,5 +164,5 @@ a { color: inherit; }
     animation: none !important;
     transition: none !important;
   }
-  .reveal, .split .char, .hero-text > * { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .reveal, .hero-text > * { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
