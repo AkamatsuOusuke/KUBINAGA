@@ -140,6 +140,9 @@
 .hero-dots button.is-active::before { width: 22px; background: var(--beige); }
 
 @media (max-width: 820px) {
-  .hero-image { height: 52svh; }
+  /* スマホ：タイトルは上に寄せて、余った高さは写真を大きくして埋める */
+  .hero { justify-content: flex-start; padding-bottom: 20px; }
+  .hero-body { padding: 24px 0 20px; }
+  .hero-image { flex: 1; height: auto; min-height: 52svh; }
   .hero-image::after { background: radial-gradient(ellipse 60% 95% at 50% 45%, transparent 55%, rgba(30, 18, 15, .5) 100%); }
 }
